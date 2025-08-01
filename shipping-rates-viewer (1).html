@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Rates Comparison - Mundra & Port Qasim/Karachi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .destination-selector {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: inline-flex;
+            gap: 10px;
+        }
+
+        .dest-btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .dest-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stats-bar {
+            padding: 20px 40px;
+            background: #f0f4f8;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .carrier-section {
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .carrier-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .carrier-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            font-size: 1.3em;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .route-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+
+        .rates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .rate-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .rate-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+
+        .rate-card:hover::before {
+            opacity: 1;
+        }
+
+        .origin {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .price {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 5px;
+        }
+
+        .price-note {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .destination-label {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .remarks {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 40px;
+            color: #856404;
+        }
+
+        .remarks h3 {
+            margin-bottom: 15px;
+            color: #764ba2;
+        }
+
+        .remarks ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .remarks li {
+            padding: 8px 0;
+            border-bottom: 1px solid #ffeaa7;
+        }
+
+        .remarks li:last-child {
+            border-bottom: none;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                padding: 20px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .rates-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>International Shipping Rates</h1>
+            <p>Compare rates across multiple carriers from US & Canadian locations</p>
+            <div class="destination-selector">
+                <button class="dest-btn active" data-destination="mundra">Mundra</button>
+                <button class="dest-btn" data-destination="karachi">Port Qasim / Karachi</button>
+            </div>
+        </div>
+
+        <div class="stats-bar" id="statsBar">
+            <!-- Stats will be populated by JavaScript -->
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by city or carrier...">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Carriers</button>
+                <button class="filter-btn" data-filter="ports">Ports Only</button>
+                <button class="filter-btn" data-filter="ramps">Ramps Only</button>
+                <button class="filter-btn" data-filter="lowest">Best Rates</button>
+            </div>
+        </div>
+
+        <div class="content" id="content">
+            <div class="loading">Loading rates...</div>
+        </div>
+
+        <div class="remarks">
+            <h3>Important Remarks</h3>
+            <ul id="remarksList">
+                <!-- Remarks will be populated based on destination -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const ratesData = {
+            mundra: {
+                "ONE LINE": [
+                    { origin: "New York", type: "port", rate: 997 },
+                    { origin: "Norfolk", type: "port", rate: 997 },
+                    { origin: "Charleston", type: "port", rate: 997 },
+                    { origin: "Savannah", type: "port", rate: 997 },
+                    { origin: "Jacksonville", type: "port", rate: 1497 },
+                    { origin: "Atlanta", type: "ramp", rate: 1497 },
+                    { origin: "Baltimore", type: "ramp", rate: 1797 },
+                    { origin: "Boston", type: "ramp", rate: 1897 },
+                    { origin: "Los Angeles", type: "port", rate: 1997 },
+                    { origin: "Oakland", type: "port", rate: 2097 },
+                    { origin: "Tacoma", type: "port", rate: 2297 },
+                    { origin: "Greer", type: "ramp", rate: 1697 },
+                    { origin: "Halifax", type: "port", rate: 1497 },
+                    { origin: "Denver", type: "ramp", rate: 2997 },
+                    { origin: "Charlotte", type: "ramp", rate: 1597 },
+                    { origin: "Chicago", type: "ramp", rate: 1897 },
+                    { origin: "Cincinnati", type: "ramp", rate: 1897 },
+                    { origin: "Cleveland", type: "ramp", rate: 1897 },
+                    { origin: "Columbus", type: "ramp", rate: 1797 },
+                    { origin: "Memphis", type: "ramp", rate: 1697 },
+                    { origin: "Louisville", type: "ramp", rate: 1897 },
+                    { origin: "Detroit", type: "ramp", rate: 1697 },
+                    { origin: "Huntsville", type: "ramp", rate: 1597 },
+                    { origin: "Indianapolis", type: "ramp", rate: 1897 },
+                    { origin: "Kansas City", type: "ramp", rate: 2197 },
+                    { origin: "Vancouver", type: "port", rate: 2297 },
+                    { origin: "Nashville", type: "ramp", rate: 2197 },
+                    { origin: "Saint Louis", type: "ramp", rate: 2197 },
+                    { origin: "Miami", type: "port", rate: 2297 },
+                    { origin: "Minneapolis", type: "ramp", rate: 2597 },
+                    { origin: "Calgary", type: "ramp", rate: 3097 },
+                    { origin: "Edmonton", type: "ramp", rate: 3197 },
+                    { origin: "Dallas", type: "ramp", rate: 3197 },
+                    { origin: "El Paso", type: "ramp", rate: 3297 },
+                    { origin: "Salt Lake City", type: "ramp", rate: 3297 }
+                ],
+                "HAPAG LLOYD": [
+                    { origin: "New York", type: "port", rate: 1197 },
+                    { origin: "Norfolk", type: "port", rate: 1197 },
+                    { origin: "Charleston", type: "port", rate: 1197 },
+                    { origin: "Savannah", type: "port", rate: 1197 },
+                    { origin: "Atlanta", type: "ramp", rate: 1397 },
+                    { origin: "Chicago", type: "ramp", rate: 1497 },
+                    { origin: "Charlotte", type: "ramp", rate: 1497 },
+                    { origin: "Detroit", type: "ramp", rate: 1597 },
+                    { origin: "Columbus", type: "ramp", rate: 1597 },
+                    { origin: "Cleveland", type: "ramp", rate: 1697 },
+                    { origin: "Cincinnati", type: "ramp", rate: 1697 },
+                    { origin: "Greer", type: "ramp", rate: 1697 },
+                    { origin: "Nashville", type: "ramp", rate: 1697 },
+                    { origin: "Saint Louis", type: "ramp", rate: 1697 },
+                    { origin: "Montreal", type: "port", rate: 2397 },
+                    { origin: "Jacksonville", type: "port", rate: 2097 }
+                ],
+                "HYUNDAI MERCHANT MARINE": [
+                    { origin: "New York", type: "port", rate: 1197 },
+                    { origin: "Norfolk", type: "port", rate: 1197 },
+                    { origin: "Charleston", type: "port", rate: 1197 },
+                    { origin: "Savannah", type: "port", rate: 1197 },
+                    { origin: "Jacksonville", type: "port", rate: 1397 },
+                    { origin: "Atlanta", type: "ramp", rate: 1797 },
+                    { origin: "Chicago", type: "ramp", rate: 1997 },
+                    { origin: "Cincinnati", type: "ramp", rate: 1997 },
+                    { origin: "Columbus", type: "ramp", rate: 1997 },
+                    { origin: "Cleveland", type: "ramp", rate: 1997 },
+                    { origin: "Charlotte", type: "ramp", rate: 1997 },
+                    { origin: "Detroit", type: "ramp", rate: 1997 },
+                    { origin: "Nashville", type: "ramp", rate: 1997 },
+                    { origin: "Saint Louis", type: "ramp", rate: 2097 },
+                    { origin: "Louisville", type: "ramp", rate: 2097 }
+                ],
+                "EVERGREEN": [
+                    { origin: "New York", type: "port", rate: 1097 },
+                    { origin: "Norfolk", type: "port", rate: 1097 },
+                    { origin: "Charleston", type: "port", rate: 1097 },
+                    { origin: "Savannah", type: "port", rate: 1097 },
+                    { origin: "Houston", type: "port", rate: 1697 },
+                    { origin: "Boston", type: "port", rate: 1897 },
+                    { origin: "Baltimore", type: "port", rate: 1597 },
+                    { origin: "Tampa", type: "port", rate: 1997 },
+                    { origin: "Mobile", type: "port", rate: 1997 },
+                    { origin: "Vancouver", type: "port", rate: 2197 },
+                    { origin: "Los Angeles", type: "port", rate: 2297 },
+                    { origin: "Oakland", type: "port", rate: 2297 },
+                    { origin: "Seattle", type: "port", rate: 1997 },
+                    { origin: "Tacoma", type: "port", rate: 2297 },
+                    { origin: "Miami", type: "port", rate: 2197 },
+                    { origin: "Minneapolis", type: "ramp", rate: 2597 },
+                    { origin: "Salt Lake City", type: "ramp", rate: 2797 },
+                    { origin: "Portland", type: "ramp", rate: 2597 },
+                    { origin: "Denver", type: "ramp", rate: 2997 },
+                    { origin: "Dallas", type: "ramp", rate: 2797 }
+                ],
+                "CMA CGM": [
+                    { origin: "Los Angeles", type: "port", rate: 2197 },
+                    { origin: "Oakland", type: "port", rate: 2197 },
+                    { origin: "Seattle", type: "port", rate: 2997 },
+                    { origin: "Salt Lake City", type: "ramp", rate: 3797 }
+                ],
+                "COSCO": [
+                    { origin: "New York", type: "port", rate: 1297 },
+                    { origin: "Norfolk", type: "port", rate: 1297 },
+                    { origin: "Charleston", type: "port", rate: 1297 },
+                    { origin: "Savannah", type: "port", rate: 1297 },
+                    { origin: "Los Angeles / Long Beach", type: "port", rate: 1897, note: "Valid until 08/14/2025" },
+                    { origin: "Seattle / Tacoma", type: "port", rate: 2397, note: "Valid until 08/14/2025" },
+                    { origin: "Oakland", type: "port", rate: 2697 },
+                    { origin: "Houston", type: "port", rate: 2297 },
+                    { origin: "Atlanta", type: "ramp", rate: 1797 },
+                    { origin: "Charlotte", type: "ramp", rate: 1797 },
+                    { origin: "Chicago", type: "ramp", rate: 2097 },
+                    { origin: "Detroit", type: "port", rate: 2097 },
+                    { origin: "Columbus", type: "ramp", rate: 1997 },
+                    { origin: "Cincinnati", type: "ramp", rate: 2197 },
+                    { origin: "Cleveland", type: "ramp", rate: 2197 },
+                    { origin: "Worcester", type: "ramp", rate: 2297 },
+                    { origin: "Boston", type: "ramp", rate: 2797 },
+                    { origin: "Miami", type: "port", rate: 2797 },
+                    { origin: "Nashville", type: "ramp", rate: 1897 },
+                    { origin: "Indianapolis", type: "ramp", rate: 2197 },
+                    { origin: "Saint Louis", type: "ramp", rate: 2197 },
+                    { origin: "Phoenix", type: "ramp", rate: 3297 },
+                    { origin: "Minneapolis via NY", type: "ramp", rate: 2997 },
+                    { origin: "Salt Lake City", type: "ramp", rate: 3497 },
+                    { origin: "Denver", type: "ramp", rate: 3697 }
+                ],
+                "OOCL": [
+                    { origin: "New York", type: "port", rate: 1297 },
+                    { origin: "Norfolk", type: "port", rate: 1297 },
+                    { origin: "Charleston", type: "port", rate: 1297 },
+                    { origin: "Savannah", type: "port", rate: 1297 },
+                    { origin: "Atlanta", type: "ramp", rate: 1697 },
+                    { origin: "Baltimore", type: "ramp", rate: 1897 },
+                    { origin: "Boston", type: "ramp", rate: 2197 },
+                    { origin: "Chicago", type: "ramp", rate: 1997 },
+                    { origin: "Cincinnati", type: "ramp", rate: 1897 },
+                    { origin: "Columbus", type: "ramp", rate: 1897 },
+                    { origin: "Cleveland", type: "ramp", rate: 1897 },
+                    { origin: "Charlotte", type: "ramp", rate: 1897 },
+                    { origin: "Detroit", type: "ramp", rate: 1897 },
+                    { origin: "Nashville", type: "ramp", rate: 1897 },
+                    { origin: "Pittsburgh", type: "ramp", rate: 1797 },
+                    { origin: "Greer", type: "ramp", rate: 1797 },
+                    { origin: "Saint Louis", type: "ramp", rate: 2097 },
+                    { origin: "Louisville", type: "ramp", rate: 2097 },
+                    { origin: "Worcester", type: "ramp", rate: 2197 },
+                    { origin: "Miami", type: "port", rate: 2697 },
+                    { origin: "Jacksonville", type: "ramp", rate: 2097 }
+                ],
+                "MSC": [
+                    { origin: "Houston", type: "port", rate: 2097 },
+                    { origin: "New York", type: "port", rate: 2097 },
+                    { origin: "Norfolk", type: "port", rate: 2097 },
+                    { origin: "Charleston", type: "port", rate: 2097 },
+                    { origin: "Savannah", type: "port", rate: 2097 }
+                ]
+            },
+            karachi: {
+                "EVERGREEN": [
+                    { origin: "New York", type: "port", rate: 1297, destination: "Port Qasim / Karachi" },
+                    { origin: "Norfolk", type: "port", rate: 1297, destination: "Port Qasim / Karachi" },
+                    { origin: "Charleston", type: "port", rate: 1297, destination: "Port Qasim / Karachi" },
+                    { origin: "Savannah", type: "port", rate: 1297, destination: "Port Qasim / Karachi" },
+                    { origin: "Houston", type: "port", rate: 1897, destination: "Karachi" },
+                    { origin: "Seattle", type: "port", rate: 2197, destination: "Karachi" },
+                    { origin: "Baltimore", type: "port", rate: 1797, destination: "Karachi" },
+                    { origin: "Boston", type: "port", rate: 2097, destination: "Karachi" },
+                    { origin: "Tampa", type: "port", rate: 2197, destination: "Karachi" },
+                    { origin: "Mobile", type: "port", rate: 2297, destination: "Karachi" },
+                    { origin: "Los Angeles", type: "port", rate: 2497, destination: "Karachi" },
+                    { origin: "Oakland", type: "port", rate: 2497, destination: "Karachi" },
+                    { origin: "Tacoma", type: "port", rate: 2497, destination: "Karachi" },
+                    { origin: "Miami", type: "port", rate: 2397, destination: "Karachi" },
+                    { origin: "Vancouver", type: "port", rate: 2397, destination: "Karachi" },
+                    { origin: "Minneapolis", type: "ramp", rate: 2797, destination: "Karachi" },
+                    { origin: "Salt Lake City", type: "ramp", rate: 2997, destination: "Karachi" },
+                    { origin: "Portland", type: "ramp", rate: 2797, destination: "Karachi" },
+                    { origin: "Denver", type: "ramp", rate: 3197, destination: "Karachi" },
+                    { origin: "Dallas", type: "ramp", rate: 2997, destination: "Karachi" },
+                    { origin: "Atlanta", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Cincinnati", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Cleveland", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Detroit", type: "port", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Nashville", type: "ramp", rate: 2397, destination: "Port Qasim" }
+                ],
+                "ONE LINE": [
+                    { origin: "Los Angeles", type: "port", rate: 2197, destination: "Port Qasim / Karachi" },
+                    { origin: "Oakland", type: "port", rate: 2297, destination: "Port Qasim / Karachi" },
+                    { origin: "Tacoma", type: "port", rate: 2497, destination: "Port Qasim / Karachi" },
+                    { origin: "Vancouver", type: "port", rate: 2497, destination: "Port Qasim / Karachi" },
+                    { origin: "Denver via LA/LB", type: "ramp", rate: 3197, destination: "Port Qasim / Karachi" },
+                    { origin: "Salt Lake City via LA/LB", type: "ramp", rate: 3397, destination: "Port Qasim / Karachi" },
+                    { origin: "El Paso", type: "ramp", rate: 3497, destination: "Port Qasim / Karachi" },
+                    { origin: "Phoenix", type: "ramp", rate: 3597, destination: "Port Qasim / Karachi" },
+                    { origin: "Portland, OR", type: "ramp", rate: 3397, destination: "Port Qasim / Karachi" },
+                    { origin: "Calgary", type: "ramp", rate: 3397, destination: "Port Qasim / Karachi" },
+                    { origin: "Edmonton", type: "ramp", rate: 3397, destination: "Port Qasim / Karachi" },
+                    { origin: "Omaha via NY", type: "ramp", rate: 3497, destination: "Port Qasim / Karachi" },
+                    { origin: "Winnipeg", type: "ramp", rate: 4197, destination: "Port Qasim / Karachi" },
+                    { origin: "Atlanta", type: "ramp", rate: 2697, destination: "Port Qasim / Karachi" },
+                    { origin: "Jacksonville", type: "port", rate: 2697, destination: "Port Qasim / Karachi" },
+                    { origin: "Boston", type: "ramp", rate: 3097, destination: "Port Qasim / Karachi" },
+                    { origin: "Baltimore", type: "ramp", rate: 2997, destination: "Port Qasim / Karachi" },
+                    { origin: "Louisville", type: "ramp", rate: 3097, destination: "Port Qasim / Karachi" },
+                    { origin: "Pittsburgh", type: "ramp", rate: 2797, destination: "Port Qasim / Karachi" },
+                    { origin: "Saint Louis", type: "ramp", rate: 3297, destination: "Port Qasim / Karachi" },
+                    { origin: "Halifax", type: "port", rate: 3297, destination: "Port Qasim / Karachi" },
+                    { origin: "Miami", type: "port", rate: 3497, destination: "Port Qasim / Karachi" },
+                    { origin: "Indianapolis", type: "ramp", rate: 3097, destination: "Port Qasim / Karachi" },
+                    { origin: "Minneapolis", type: "ramp", rate: 3697, destination: "Port Qasim / Karachi" },
+                    { origin: "New York", type: "port", rate: 2097, destination: "Port Qasim / Karachi" },
+                    { origin: "Norfolk", type: "port", rate: 2097, destination: "Port Qasim / Karachi" },
+                    { origin: "Charleston", type: "port", rate: 2097, destination: "Port Qasim / Karachi" },
+                    { origin: "Savannah", type: "port", rate: 2097, destination: "Port Qasim / Karachi" }
+                ],
+                "COSCO": [
+                    { origin: "New York", type: "port", rate: 1397, destination: "Port Qasim / Karachi" },
+                    { origin: "Norfolk", type: "port", rate: 1397, destination: "Port Qasim / Karachi" },
+                    { origin: "Charleston", type: "port", rate: 1397, destination: "Port Qasim / Karachi" },
+                    { origin: "Savannah", type: "port", rate: 1397, destination: "Port Qasim / Karachi" },
+                    { origin: "Los Angeles", type: "port", rate: 2497, destination: "Karachi" },
+                    { origin: "Seattle / Tacoma", type: "port", rate: 2897, destination: "Karachi", note: "For EPZ customers" },
+                    { origin: "Seattle / Tacoma", type: "port", rate: 2997, destination: "Karachi", note: "For non-EPZ customers" },
+                    { origin: "Oakland", type: "port", rate: 2997, destination: "Karachi" },
+                    { origin: "Greer", type: "ramp", rate: 1897, destination: "Port Qasim / Karachi" },
+                    { origin: "Boston", type: "port", rate: 2597, destination: "Port Qasim / Karachi" },
+                    { origin: "Charlotte", type: "ramp", rate: 1897, destination: "Port Qasim / Karachi" },
+                    { origin: "Chicago", type: "ramp", rate: 2197, destination: "Port Qasim / Karachi" },
+                    { origin: "Detroit", type: "port", rate: 2197, destination: "Port Qasim / Karachi" },
+                    { origin: "Columbus", type: "ramp", rate: 2197, destination: "Port Qasim / Karachi" },
+                    { origin: "Cincinnati", type: "ramp", rate: 2297, destination: "Port Qasim / Karachi" },
+                    { origin: "Cleveland", type: "ramp", rate: 2297, destination: "Port Qasim / Karachi" },
+                    { origin: "Louisville", type: "ramp", rate: 2197, destination: "Port Qasim" },
+                    { origin: "Saint Louis", type: "ramp", rate: 2297, destination: "Port Qasim / Karachi" },
+                    { origin: "Indianapolis", type: "ramp", rate: 2197, destination: "Port Qasim / Karachi" },
+                    { origin: "Memphis", type: "ramp", rate: 2197, destination: "Port Qasim / Karachi" },
+                    { origin: "Miami", type: "port", rate: 2897, destination: "Port Qasim / Karachi" },
+                    { origin: "Vancouver", type: "port", rate: 2997, destination: "Karachi" },
+                    { origin: "Phoenix", type: "ramp", rate: 3497, destination: "Port Qasim / Karachi" },
+                    { origin: "Minneapolis via NY", type: "ramp", rate: 3097, destination: "Port Qasim / Karachi" },
+                    { origin: "Denver", type: "ramp", rate: 3897, destination: "Port Qasim / Karachi" },
+                    { origin: "Salt Lake City", type: "ramp", rate: 3897, destination: "Port Qasim / Karachi" }
+                ],
+                "CMA CGM": [
+                    { origin: "New York", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Norfolk", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Charleston", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Savannah", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Atlanta", type: "ramp", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Charlotte", type: "ramp", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Chicago", type: "ramp", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Tampa", type: "ramp", rate: 2197, destination: "Port Qasim" },
+                    { origin: "Cincinnati", type: "ramp", rate: 2097, destination: "Port Qasim" },
+                    { origin: "Columbus", type: "ramp", rate: 2197, destination: "Port Qasim" },
+                    { origin: "Cleveland", type: "ramp", rate: 2197, destination: "Port Qasim" },
+                    { origin: "Detroit", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Memphis", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Saint Louis", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Baltimore", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Nashville", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Louisville", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Kansas City", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Worcester", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Indianapolis", type: "ramp", rate: 2797, destination: "Port Qasim" },
+                    { origin: "Saint Paul", type: "ramp", rate: 3097, destination: "Port Qasim" },
+                    { origin: "Omaha", type: "ramp", rate: 3797, destination: "Port Qasim" }
+                ],
+                "HYUNDAI MERCHANT MARINE": [
+                    { origin: "New York", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Norfolk", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Charleston", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Savannah", type: "port", rate: 1397, destination: "Port Qasim" },
+                    { origin: "Jacksonville", type: "port", rate: 1497, destination: "Port Qasim" },
+                    { origin: "Atlanta", type: "ramp", rate: 2097, destination: "Port Qasim" },
+                    { origin: "Charlotte", type: "ramp", rate: 2097, destination: "Port Qasim" },
+                    { origin: "Chicago", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Cincinnati", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Cleveland", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Columbus", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Detroit", type: "port", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Nashville", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Louisville", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Saint Louis", type: "ramp", rate: 2297, destination: "Port Qasim" }
+                ],
+                "OOCL": [
+                    { origin: "New York", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Norfolk", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Charleston", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Savannah", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Atlanta", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Charlotte", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Cincinnati", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Cleveland", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Columbus", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Detroit", type: "port", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Greer", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Nashville", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Pittsburgh", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Chicago", type: "ramp", rate: 2597, destination: "Port Qasim" },
+                    { origin: "Louisville", type: "ramp", rate: 2697, destination: "Port Qasim" },
+                    { origin: "Kansas City", type: "ramp", rate: 2897, destination: "Port Qasim" },
+                    { origin: "Memphis", type: "ramp", rate: 2697, destination: "Port Qasim" },
+                    { origin: "Saint Louis", type: "ramp", rate: 2697, destination: "Port Qasim" },
+                    { origin: "Worcester", type: "ramp", rate: 2797, destination: "Port Qasim" },
+                    { origin: "Baltimore", type: "ramp", rate: 2497, destination: "Port Qasim" },
+                    { origin: "Miami", type: "ramp", rate: 3297, destination: "Port Qasim" },
+                    { origin: "Dallas", type: "ramp", rate: 3797, destination: "Port Qasim" },
+                    { origin: "Minneapolis", type: "ramp", rate: 3797, destination: "Port Qasim" }
+                ],
+                "HAPAG LLOYD": [
+                    { origin: "New York", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Norfolk", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Charleston", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Savannah", type: "port", rate: 1797, destination: "Port Qasim" },
+                    { origin: "Atlanta", type: "ramp", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Chicago", type: "ramp", rate: 2097, destination: "Port Qasim" },
+                    { origin: "Charlotte", type: "ramp", rate: 2097, destination: "Port Qasim" },
+                    { origin: "Memphis", type: "ramp", rate: 2097, destination: "Port Qasim" },
+                    { origin: "Detroit", type: "port", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Columbus", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Cleveland", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Cincinnati", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Nashville", type: "ramp", rate: 2297, destination: "Port Qasim" },
+                    { origin: "Saint Louis", type: "ramp", rate: 2397, destination: "Port Qasim" },
+                    { origin: "Montreal", type: "port", rate: 2697, destination: "Karachi" },
+                    { origin: "Council Bluff, IA", type: "ramp", rate: 3497, destination: "Port Qasim" },
+                    { origin: "Jacksonville", type: "port", rate: 2797, destination: "Port Qasim" },
+                    { origin: "Toronto", type: "ramp", rate: 3297, destination: "Karachi" }
+                ],
+                "MSC": [
+                    { origin: "Houston", type: "port", rate: 2297, destination: "Port Qasim" },
+                    { origin: "New York", type: "port", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Norfolk", type: "port", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Charleston", type: "port", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Savannah", type: "port", rate: 1997, destination: "Port Qasim" },
+                    { origin: "Miami", type: "port", rate: 3197, destination: "Port Qasim" },
+                    { origin: "Long Beach", type: "port", rate: 3297, destination: "Port Qasim" },
+                    { origin: "Oakland", type: "port", rate: 3397, destination: "Port Qasim" },
+                    { origin: "Seattle", type: "port", rate: 3497, destination: "Port Qasim" }
+                ]
+            }
+        };
+
+        let currentDestination = 'mundra';
+        let currentFilter = 'all';
+
+        function updateStats() {
+            const rates = ratesData[currentDestination];
+            let totalRoutes = 0;
+            let totalCarriers = Object.keys(rates).length;
+            let lowestRate = Infinity;
+            let highestRate = 0;
+
+            Object.values(rates).forEach(carrierRates => {
+                totalRoutes += carrierRates.length;
+                carrierRates.forEach(rate => {
+                    if (rate.rate < lowestRate) lowestRate = rate.rate;
+                    if (rate.rate > highestRate) highestRate = rate.rate;
+                });
+            });
+
+            document.getElementById('statsBar').innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${totalCarriers}</div>
+                    <div class="stat-label">Carriers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${totalRoutes}</div>
+                    <div class="stat-label">Total Routes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">$${lowestRate.toLocaleString()}</div>
+                    <div class="stat-label">Lowest Rate</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">$${highestRate.toLocaleString()}</div>
+                    <div class="stat-label">Highest Rate</div>
+                </div>
+            `;
+        }
+
+        function updateRemarks() {
+            const commonRemarks = [
+                '<strong>Oakland SSA Terminal:</strong> Subject to $50 gate fee if not paid by trucker (part of trucking charges)',
+                '<strong>Manifest Corrections:</strong><ul style="margin-top: 10px; padding-left: 20px;">' +
+                '<li>• COSCO, ONE, OOCL, Evergreen: $65</li>' +
+                '<li>• HMM, CMA CGM: $100</li>' +
+                '<li>• MSC: $95</li>' +
+                '<li>• Hapag Lloyd: $165</li></ul>'
+            ];
+
+            const karachiRemarks = [
+                '<strong>DOC\'s / Telex Release:</strong> Subject to $50 charges'
+            ];
+
+            let remarks = [...commonRemarks];
+            if (currentDestination === 'karachi') {
+                remarks = [...karachiRemarks, ...remarks];
+            }
+
+            document.getElementById('remarksList').innerHTML = remarks.map(r => `<li>${r}</li>`).join('');
+        }
+
+        function renderRates(filterType = 'all', searchTerm = '') {
+            const contentDiv = document.getElementById('content');
+            contentDiv.innerHTML = '';
+            
+            const rates = ratesData[currentDestination];
+            let hasResults = false;
+
+            Object.entries(rates).forEach(([carrier, carrierRates]) => {
+                let filteredRates = carrierRates;
+                
+                // Apply type filter
+                if (filterType === 'ports') {
+                    filteredRates = carrierRates.filter(r => r.type === 'port');
+                } else if (filterType === 'ramps') {
+                    filteredRates = carrierRates.filter(r => r.type === 'ramp');
+                } else if (filterType === 'lowest') {
+                    // For "Best Rates" filter, show rates under a certain threshold
+                    const threshold = currentDestination === 'mundra' ? 1500 : 2000;
+                    filteredRates = carrierRates.filter(r => r.rate < threshold);
+                }
+                
+                // Apply search filter
+                if (searchTerm) {
+                    filteredRates = filteredRates.filter(r => 
+                        r.origin.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        carrier.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                }
+                
+                if (filteredRates.length > 0) {
+                    hasResults = true;
+                    
+                    const section = document.createElement('div');
+                    section.className = 'carrier-section';
+                    
+                    section.innerHTML = `
+                        <div class="carrier-header">
+                            <span>${carrier}</span>
+                            <span class="route-count">${filteredRates.length} routes</span>
+                        </div>
+                        <div class="rates-grid">
+                            ${filteredRates.map(rate => `
+                                <div class="rate-card">
+                                    <div class="origin">${rate.origin} ${rate.type === 'port' ? '🚢' : '🚛'}</div>
+                                    <div class="price">$${rate.rate.toLocaleString()}</div>
+                                    ${rate.note ? `<div class="price-note">${rate.note}</div>` : ''}
+                                    ${rate.destination && rate.destination !== currentDestination.charAt(0).toUpperCase() + currentDestination.slice(1) ? 
+                                        `<div class="destination-label">${rate.destination}</div>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    contentDiv.appendChild(section);
+                }
+            });
+            
+            if (!hasResults) {
+                contentDiv.innerHTML = '<div class="no-results">No rates found matching your criteria</div>';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderRates(currentFilter, e.target.value);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderRates(currentFilter, document.getElementById('searchInput').value);
+            });
+        });
+
+        document.querySelectorAll('.dest-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentDestination = btn.dataset.destination;
+                updateStats();
+                updateRemarks();
+                renderRates(currentFilter, document.getElementById('searchInput').value);
+            });
+        });
+
+        // Initial render
+        updateStats();
+        updateRemarks();
+        renderRates();
+    </script>
+</body>
+</html>
